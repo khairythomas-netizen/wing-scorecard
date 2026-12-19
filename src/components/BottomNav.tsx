@@ -27,7 +27,14 @@ export function BottomNav({ active, onChange }: { active: TabId; onChange: (tab:
   return (
     <nav
       aria-label="Primary"
-      className="safe-bottom fixed bottom-0 left-1/2 z-50 grid h-[calc(60px+var(--safe-bottom))] w-full max-w-[600px] -translate-x-1/2 grid-cols-5 content-start border-t border-line bg-[var(--glass)] px-2 pt-1.5 backdrop-blur-xl"
+      // transform-gpu + will-change: transform promotes the nav to its own
+      // compositor layer, which keeps it genuinely pinned on iOS Safari and
+      // iOS PWA where fixed + backdrop-filter otherwise drifts with scroll.
+      // The -translate-x-1/2 already forces a transform; translateZ(0) makes
+      // the layer explicit so Safari treats it as GPU-composited rather than
+      // re-rasterising with each frame of the scrolled content beneath it.
+      style={{ transform: 'translate3d(-50%, 0, 0)', willChange: 'transform' }}
+      className="safe-bottom fixed bottom-0 left-1/2 z-50 grid h-[calc(60px+var(--safe-bottom))] w-full max-w-[600px] grid-cols-5 content-start border-t border-line bg-[var(--glass)] px-2 pt-1.5 backdrop-blur-xl"
     >
       {TABS.map(({ id, label, Icon }) => {
         const on = active === id;
