@@ -82,24 +82,14 @@ export async function prepareImage(file: File): Promise<PreparedImage> {
 }
 
 /**
- * Rewrite a Supabase Storage URL to request a resized copy.
+ * Return a URL suitable for a given display width.
  *
- * The stored originals are full-resolution: asking for a display-sized
- * variant takes a 3.5 MB photo down to roughly 280 KB. This also covers
- * photos uploaded before downscaling existed, which the upload path alone
- * cannot fix.
- *
- * Anything that is not a Supabase public object URL — an Unsplash seed image,
- * a local blob: preview — is returned untouched.
+ * Supabase's render/image transform endpoint is a paid feature, so on the
+ * free plan we serve the plain public object URL. Downscaling at upload time
+ * keeps new photos reasonable; older originals will be larger but will load.
  */
-export function sized(url: string | undefined, width: number): string | undefined {
-  if (!url) return url;
-  const marker = '/storage/v1/object/public/';
-  if (!url.includes(marker)) return url;
-  const rendered = url.replace(marker, '/storage/v1/render/image/public/');
-  const sep = rendered.includes('?') ? '&' : '?';
-  // resize=contain keeps the whole frame; the CSS decides the crop.
-  return `${rendered}${sep}width=${width}&quality=75&resize=contain`;
+export function sized(url: string | undefined, _width: number): string | undefined {
+  return url;
 }
 
 /** Widths matched to where each image is actually displayed. */
