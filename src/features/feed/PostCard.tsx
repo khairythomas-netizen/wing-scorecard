@@ -94,7 +94,7 @@ export function PostCard({
               src={sized(p.url, IMAGE_WIDTHS.feed)}
               alt={`${flavour.name} wings at ${place.displayName}`}
               loading="lazy"
-              className="aspect-square w-full shrink-0 snap-center bg-surface2 object-cover"
+              className="aspect-square w-full shrink-0 snap-center bg-surface2 object-contain"
             />
           ))}
         </div>
